@@ -14,7 +14,7 @@
 controleer_getallen <- function(...) {
   x <- c(...)
   if (any(!is.finite(x))) stop("Vul alle velden in met een getal.", call. = FALSE)
-  if (any(x < 0)) stop("Inspanning kan niet negatief zijn.", call. = FALSE)
+  if (any(x < 0)) stop("Waarden kunnen niet negatief zijn.", call. = FALSE)
   invisible(TRUE)
 }
 
