@@ -22,7 +22,24 @@ stopifnot(geeft_fout(db_bewaar_persoon(con, "", 100)), geeft_fout(db_bewaar_pers
 DBI::dbDisconnect(con)
 con <- db_open(pad)                              # blijft bewaard na heropenen
 stopifnot(db_personen(con)$dagtarief[db_personen(con)$naam == "Jan"] == 900)
+
+# tarieven als CSV heen en terug, in een geheugendatabase
+tcsv <- tempfile(fileext = ".csv")
+schrijf_tarieven(con, tcsv)
 DBI::dbDisconnect(con)
+m <- db_open(":memory:")
+stopifnot(all(is.na(db_personen(m)$dagtarief)))
+stopifnot(laad_tarieven(m, tcsv) == 3, identical(db_personen(m), db_personen(db_open(pad))))
+writeLines("naam,dagtarief\nNieuw,1000\nFout,abc", tcsv)
+stopifnot(geeft_fout(laad_tarieven(m, tcsv)), !"Nieuw" %in% db_personen(m)$naam)  # niets gewijzigd
+writeLines("naam,dagtarief\nNieuw,1000\nNegatief,-5", tcsv)
+stopifnot(geeft_fout(laad_tarieven(m, tcsv)), !"Nieuw" %in% db_personen(m)$naam)  # transactie teruggedraaid
+writeLines("a,b\n1,2", tcsv)
+stopifnot(geeft_fout(laad_tarieven(m, tcsv)))
+DBI::dbDisconnect(m)
+m2 <- db_open(":memory:")                        # elke sessie begint opnieuw
+stopifnot(all(is.na(db_personen(m2)$dagtarief)))
+DBI::dbDisconnect(m2)
 
 # ---- begroting ----
 r1 <- lege_regel(1, "Analyse", "Jan");   r1$min <- 2; r1$modus <- 4; r1$max <- 10

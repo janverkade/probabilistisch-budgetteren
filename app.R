@@ -114,7 +114,16 @@ ui <- page_navbar(
     "Tarieven",
     layout_columns(
       col_widths = c(7, 5),
-      card(card_header("Personen en dagtarieven"), DTOutput("personen_tabel")),
+      card(
+        card_header("Personen en dagtarieven"),
+        div(class = "d-flex flex-wrap gap-2 mb-2",
+            downloadButton("download_tarieven", "Tarieven opslaan als CSV", class = "btn-outline-secondary btn-sm"),
+            div(style = "margin-bottom:-1rem",
+                fileInput("upload_tarieven", NULL, accept = ".csv", buttonLabel = "Tarieven laden…",
+                          placeholder = "", width = "240px"))),
+        DTOutput("personen_tabel"),
+        p(class = "small text-muted mt-2",
+          "De tarieven worden niet op de server bewaard. Sla ze op als CSV en laad ze bij een volgend bezoek.")),
       card(
         card_header("Persoon toevoegen of wijzigen"),
         textInput("p_naam", "Naam"),
@@ -426,6 +435,18 @@ server <- function(input, output, session) {
     p <- personen()[input$personen_tabel_rows_selected, ]
     updateTextInput(session, "p_naam", value = p$naam)
     updateNumericInput(session, "p_tarief", value = p$dagtarief)
+  })
+
+  output$download_tarieven <- downloadHandler(
+    filename = function() paste0("tarieven-", format(Sys.Date()), ".csv"),
+    content = function(pad) schrijf_tarieven(con, pad))
+
+  observeEvent(input$upload_tarieven, {
+    tryCatch({
+      n <- laad_tarieven(con, input$upload_tarieven$datapath)
+      personen(db_personen(con))
+      showNotification(sprintf("%d %s geladen.", n, if (n == 1) "tarief" else "tarieven"), type = "message")
+    }, error = function(e) showNotification(conditionMessage(e), type = "error"))
   })
 
   observeEvent(input$p_opslaan, {

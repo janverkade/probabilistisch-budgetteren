@@ -4,3 +4,6 @@
 
 # Lokale database met dagtarieven (wordt bij de eerste start aangemaakt)
 data/
+
+# Lokale instellingen (o.a. TARIEVEN_DB)
+.Renviron

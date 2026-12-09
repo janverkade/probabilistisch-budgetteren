@@ -31,8 +31,21 @@ Vereist R met de pakketten `shiny`, `bslib`, `DT`, `ggplot2`, `DBI` en `RSQLite`
 Rscript -e "shiny::runApp('.', launch.browser = TRUE)"
 ```
 
-De dagtarieven staan in `data/tarieven.sqlite`. Dat bestand wordt bij de eerste start
-aangemaakt en staat niet in git. Begrotingen bewaar je via *Opslaan als CSV*.
+Begrotingen en dagtarieven bewaar je als CSV (*Opslaan als CSV* en *Tarieven opslaan als
+CSV*). Standaard staan de tarieven alleen in het geheugen van de sessie, zodat bezoekers
+van een gehoste versie elkaars gegevens niet zien. Wil je ze lokaal bewaren, zet dan in
+`.Renviron` in de projectmap (staat niet in git):
+
+```
+TARIEVEN_DB=data/tarieven.sqlite
+```
+
+## Publiceren op Posit Connect Cloud
+
+1. Werk `manifest.json` bij na het toevoegen van pakketten:
+   `Rscript -e "rsconnect::writeManifest(appFiles = c('app.R', list.files('R', full.names = TRUE)))"`
+2. Commit en push naar GitHub.
+3. Kies in Connect Cloud *Publish → Shiny*, de repository, branch `main` en `app.R`.
 
 ## Tests
 
